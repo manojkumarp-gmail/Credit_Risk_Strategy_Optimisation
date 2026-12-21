@@ -1,0 +1,8 @@
+CREATE SCHEMA cr;
+CREATE TABLE cr.Customers(customer_id VARCHAR(20) PRIMARY KEY,age INT,employment_type VARCHAR(40),monthly_income_inr DECIMAL(18,2),employment_tenure_months INT,city_tier VARCHAR(20),dependents INT);
+CREATE TABLE cr.Applications(application_id VARCHAR(20) PRIMARY KEY,customer_id VARCHAR(20) NOT NULL REFERENCES cr.Customers(customer_id),application_date DATE,product VARCHAR(40),channel VARCHAR(20),requested_loan_amount_inr DECIMAL(18,2),foir_pct DECIMAL(6,2),application_status VARCHAR(20),decision_reason VARCHAR(40));
+CREATE TABLE cr.BureauData(application_id VARCHAR(20) PRIMARY KEY REFERENCES cr.Applications(application_id),customer_id VARCHAR(20),bureau_score INT,credit_utilisation_pct DECIMAL(6,2),recent_credit_enquiries_6m INT,prior_dpd_events_12m INT);
+CREATE TABLE cr.Loans(loan_id VARCHAR(20) PRIMARY KEY,application_id VARCHAR(20) REFERENCES cr.Applications(application_id),customer_id VARCHAR(20) REFERENCES cr.Customers(customer_id),disbursement_date DATE,disbursed_amount_inr DECIMAL(18,2),annual_interest_rate_pct DECIMAL(6,2),tenure_months INT,max_dpd_12m INT,default_90dpd_flag BIT);
+CREATE TABLE cr.Repayments(repayment_id VARCHAR(30) PRIMARY KEY,loan_id VARCHAR(20) REFERENCES cr.Loans(loan_id),installment_number INT,amount_due_inr DECIMAL(18,2),amount_paid_inr DECIMAL(18,2),days_past_due INT);
+CREATE TABLE cr.Collections(collection_id VARCHAR(20) PRIMARY KEY,loan_id VARCHAR(20) REFERENCES cr.Loans(loan_id),bucket VARCHAR(20),strategy VARCHAR(30),amount_recovered_inr DECIMAL(18,2),case_status VARCHAR(30));
+CREATE TABLE cr.MacroIndicators([month] DATE PRIMARY KEY,unemployment_index DECIMAL(6,2),inflation_yoy_pct DECIMAL(6,2),policy_rate_pct DECIMAL(6,2));

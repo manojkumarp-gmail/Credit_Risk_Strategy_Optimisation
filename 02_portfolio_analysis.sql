@@ -1,0 +1,8 @@
+-- Application funnel
+SELECT application_status,COUNT(*) applications,100.0*COUNT(*)/SUM(COUNT(*)) OVER() pct FROM cr.Applications GROUP BY application_status;
+-- Booked performance by bureau band
+SELECT CASE WHEN b.bureau_score<600 THEN '<600' WHEN b.bureau_score<650 THEN '600-649' WHEN b.bureau_score<700 THEN '650-699' WHEN b.bureau_score<750 THEN '700-749' ELSE '750+' END bureau_band,COUNT(*) loans,AVG(1.0*l.default_90dpd_flag) default_rate,AVG(l.disbursed_amount_inr) avg_ticket FROM cr.Loans l JOIN cr.BureauData b ON b.application_id=l.application_id GROUP BY CASE WHEN b.bureau_score<600 THEN '<600' WHEN b.bureau_score<650 THEN '600-649' WHEN b.bureau_score<700 THEN '650-699' WHEN b.bureau_score<750 THEN '700-749' ELSE '750+' END;
+-- FOIR bands
+SELECT CASE WHEN a.foir_pct<30 THEN '<30' WHEN a.foir_pct<40 THEN '30-39' WHEN a.foir_pct<50 THEN '40-49' WHEN a.foir_pct<60 THEN '50-59' ELSE '60+' END foir_band,COUNT(*) loans,AVG(1.0*l.default_90dpd_flag) default_rate FROM cr.Loans l JOIN cr.Applications a ON a.application_id=l.application_id GROUP BY CASE WHEN a.foir_pct<30 THEN '<30' WHEN a.foir_pct<40 THEN '30-39' WHEN a.foir_pct<50 THEN '40-49' WHEN a.foir_pct<60 THEN '50-59' ELSE '60+' END;
+-- Vintage
+SELECT DATEFROMPARTS(YEAR(disbursement_date),MONTH(disbursement_date),1) vintage_month,COUNT(*) loans,SUM(disbursed_amount_inr) exposure,AVG(1.0*default_90dpd_flag) default_rate FROM cr.Loans GROUP BY DATEFROMPARTS(YEAR(disbursement_date),MONTH(disbursement_date),1) ORDER BY vintage_month;
